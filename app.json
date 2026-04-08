@@ -32,6 +32,12 @@
     },
     "plugins": [
       "expo-video"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "484cb89b-09c4-499a-9a44-73e12daec1fb"
+      }
+    },
+    "owner": "nkarkare"
   }
 }
