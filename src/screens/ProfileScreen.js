@@ -102,12 +102,6 @@ export default function ProfileScreen() {
               Email: <Text style={styles.lineValue}>{user?.email || '—'}</Text>
             </Text>
             <Text style={[styles.line, { color: theme.text }]}>
-              Total spendings: <Text style={styles.lineValue}>{fmt(stats.expense)}</Text>
-            </Text>
-            <Text style={[styles.line, { color: theme.text }]}>
-              Balance: <Text style={styles.lineValue}>{fmt(stats.balance)}</Text>
-            </Text>
-            <Text style={[styles.line, { color: theme.text }]}>
               Transactions: <Text style={styles.lineValue}>{transactions.length}</Text>
             </Text>
           </View>

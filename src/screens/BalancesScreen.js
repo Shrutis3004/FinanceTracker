@@ -21,7 +21,7 @@ const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'
 
 export default function BalancesScreen() {
   const { theme } = useTheme();
-  const { stats, transactions, incomeByMonth, expenseByMonthIncomePaid, deleteIncomeForMonth } = useFinance();
+  const { stats, transactions, incomeByMonth, expenseByMonthIncomePaid, deleteIncomeForMonth, archiveAllExpenses } = useFinance();
   const { user } = useAuth();
   const { cards } = useCards();
   const firstName = (user?.fullName || 'User').split(' ')[0];
@@ -57,15 +57,21 @@ export default function BalancesScreen() {
   }, [incomeByMonth, selectedMonthKey]);
 
   // If income gets deleted entirely and a card exists, switch to card view.
-  // If neither exists, fall back to income (the section will hide entirely).
+  // If neither exists, fall back to income (the section will hide entirely)
+  // and archive any remaining expenses so totals/pie reset to zero.
   React.useEffect(() => {
     const noIncome = !incomeByMonth || incomeByMonth.length === 0;
+    const noCards = cards.length === 0;
     if (noIncome && cards.length > 0 && sourceView === 'income') {
       setSourceView('card');
     } else if (!noIncome && sourceView === 'card' && cards.length === 0) {
       setSourceView('income');
     }
-  }, [incomeByMonth, cards, sourceView]);
+    if (noIncome && noCards) {
+      const hasUnarchived = transactions.some((t) => t.type === 'expense' && !t.archived);
+      if (hasUnarchived) archiveAllExpenses();
+    }
+  }, [incomeByMonth, cards, sourceView, transactions]);
 
   // Selected card values
   const selectedCard = cards.find((c) => c.id === selectedCardId) || cards[0];

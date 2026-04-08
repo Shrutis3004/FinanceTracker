@@ -61,6 +61,14 @@ export function FinanceProvider({ children }) {
     persist([newIncome, ...remaining]);
   }, [transactions, persist]);
 
+  // Archive every remaining expense (used when the last income/card is deleted)
+  const archiveAllExpenses = useCallback(() => {
+    persist(transactions.map((t) => {
+      if (t.type === 'expense' && !t.archived) return { ...t, archived: true };
+      return t;
+    }));
+  }, [transactions, persist]);
+
   // Archive all expenses charged to a particular card. Keeps them in history
   // but excludes them from totals / category breakdowns.
   const archiveCardExpenses = useCallback((cardId) => {
@@ -162,7 +170,7 @@ export function FinanceProvider({ children }) {
   const expenseByMonthIncomePaid = useMemo(() => {
     const map = new Map();
     transactions.forEach((t) => {
-      if (t.type !== 'expense') return;
+      if (t.type !== 'expense' || t.archived) return;
       if (t.paymentSource && t.paymentSource.startsWith('card-')) return;
       const d = new Date(t.date);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -174,6 +182,7 @@ export function FinanceProvider({ children }) {
   const value = {
     transactions, loaded, addTransaction, deleteTransaction, clearAll,
     deleteAllIncome, replaceIncome, deleteIncomeForMonth, archiveCardExpenses,
+    archiveAllExpenses,
     incomeByMonth, expenseByMonthIncomePaid,
     stats,
   };

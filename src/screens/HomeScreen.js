@@ -23,7 +23,7 @@ import EmptyState from '../components/EmptyState';
 
 export default function HomeScreen({ navigation }) {
   const { theme } = useTheme();
-  const { stats, transactions, incomeByMonth, expenseByMonthIncomePaid, deleteIncomeForMonth } = useFinance();
+  const { stats, transactions, incomeByMonth, expenseByMonthIncomePaid, deleteIncomeForMonth, archiveAllExpenses } = useFinance();
   const { user, justSignedUp, clearJustSignedUp } = useAuth();
   const { cards } = useCards();
   const [tourVisible, setTourVisible] = useState(false);
@@ -60,15 +60,21 @@ export default function HomeScreen({ navigation }) {
   }, [incomeByMonth, selectedMonthKey]);
 
   // If income gets deleted entirely and a card exists, auto-switch to card view.
-  // If neither exists, fall back to income (the section will hide entirely).
+  // If neither exists, fall back to income (the section will hide entirely)
+  // and archive any remaining expenses so totals/pie reset to zero.
   React.useEffect(() => {
     const noIncome = !incomeByMonth || incomeByMonth.length === 0;
+    const noCards = cards.length === 0;
     if (noIncome && cards.length > 0 && sourceView === 'income') {
       setSourceView('card');
     } else if (!noIncome && sourceView === 'card' && cards.length === 0) {
       setSourceView('income');
     }
-  }, [incomeByMonth, cards, sourceView]);
+    if (noIncome && noCards) {
+      const hasUnarchived = transactions.some((t) => t.type === 'expense' && !t.archived);
+      if (hasUnarchived) archiveAllExpenses();
+    }
+  }, [incomeByMonth, cards, sourceView, transactions]);
 
   const selectedIncomeEntry = (incomeByMonth || []).find((m) => m.key === selectedMonthKey);
   const selectedIncomeTotal = selectedIncomeEntry ? selectedIncomeEntry.total : 0;
@@ -96,7 +102,7 @@ export default function HomeScreen({ navigation }) {
     prevRemainingRef.current = incomeRemaining;
   }, [incomeRemaining, card]);
 
-  const noFunds = cards.length === 0 && stats.income === 0;
+  const noFunds = cards.length === 0 && (!incomeByMonth || incomeByMonth.length === 0);
   const [fabAction, setFabAction] = useState('expense'); // 'expense' | 'income'
   const fabLabel =
     noFunds || fabAction === 'income' ? 'Add Income' : `Add ${filter} Expense`;
@@ -115,7 +121,14 @@ export default function HomeScreen({ navigation }) {
   const renderFabLeftActions = () => (
     <RectButton
       onPress={() => {
-        setFabAction(fabAction === 'income' ? 'expense' : 'income');
+        const next = fabAction === 'income' ? 'expense' : 'income';
+        if (next === 'expense' && noFunds) {
+          setToastMsg('Add any income or card to start adding expense');
+          setToast(true);
+          fabSwipeRef.current?.close();
+          return;
+        }
+        setFabAction(next);
         fabSwipeRef.current?.close();
       }}
       style={[styles.fabSwipeAction, { backgroundColor: '#1FA86A' }]}
@@ -142,6 +155,7 @@ export default function HomeScreen({ navigation }) {
   const sourceFilteredTx = (() => {
     if (sourceView === 'income') {
       return selectedMonthTx.filter((t) => {
+        if (t.archived) return false;
         if (t.type === 'income') return true;
         return !t.paymentSource || t.paymentSource === 'income';
       });
@@ -150,7 +164,7 @@ export default function HomeScreen({ navigation }) {
       const cid = selectedCardId || cards[0]?.id;
       if (!cid) return [];
       return transactions.filter(
-        (t) => t.type === 'expense' && t.paymentSource === `card-${cid}`
+        (t) => t.type === 'expense' && !t.archived && t.paymentSource === `card-${cid}`
       );
     }
     return [];
@@ -272,7 +286,8 @@ export default function HomeScreen({ navigation }) {
           <View style={{ alignSelf: 'flex-start' }}>
             <Swipeable
               ref={fabSwipeRef}
-              renderLeftActions={renderFabLeftActions}
+              renderLeftActions={noFunds ? undefined : renderFabLeftActions}
+              enabled={!noFunds}
               overshootLeft={false}
               overshootRight={false}
               friction={2}
@@ -361,6 +376,8 @@ export default function HomeScreen({ navigation }) {
         visible={toast}
         message={toastMsg}
         onHide={() => setToast(false)}
+        persistent
+        position="top"
       />
       <AppTour visible={tourVisible} onComplete={finishTour} />
     </SafeAreaView></SwipeTabs>
