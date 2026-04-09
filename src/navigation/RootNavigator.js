@@ -23,10 +23,11 @@ const ICON_MAP = {
 };
 
 function CustomTabBar({ state, navigation }) {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
+  const barBg = mode === 'dark' ? theme.card : '#FFFFFF';
   return (
     <View pointerEvents="box-none" style={tabStyles.wrap}>
-      <View style={tabStyles.bar}>
+      <View style={[tabStyles.bar, { backgroundColor: barBg }]}>
         {state.routes.map((route, index) => {
           const focused = state.index === index;
           const meta = ICON_MAP[route.name] || ICON_MAP.Home;
