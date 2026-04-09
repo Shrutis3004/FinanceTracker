@@ -4,7 +4,7 @@ A polished **Finance Manager / Expense Tracker** mobile app built with **React N
 
 ## Download APK
 
-[**Download APK (Android)**](https://expo.dev/accounts/nkarkare/projects/finance-tracker/builds/7e9c8399-3735-4149-bd46-3f67132aea7c)
+[**Download APK (Android)**](https://github.com/Shrutis3004/FinanceTracker/releases/download/v1.0.0/FinanceTracker-v1.0.0.apk)
 
 ## Demo Video
 
@@ -13,11 +13,15 @@ A polished **Finance Manager / Expense Tracker** mobile app built with **React N
 ## Screenshots
 
 <p float="left">
-  <img src="screenshots/splash.jpg" width="200" />
-  <img src="screenshots/home-full.jpg" width="200" />
-  <img src="screenshots/home-weekly.jpg" width="200" />
-  <img src="screenshots/home-monthly.jpg" width="200" />
-  <img src="screenshots/add-transaction.jpg" width="200" />
+  <img src="screenshots/01-signin.jpeg" width="180" />
+  <img src="screenshots/02-signup.jpeg" width="180" />
+  <img src="screenshots/03-home.jpeg" width="180" />
+  <img src="screenshots/04-income.jpeg" width="180" />
+  <img src="screenshots/05-card.jpeg" width="180" />
+  <img src="screenshots/06-expenses.jpeg" width="180" />
+  <img src="screenshots/07-balances.jpeg" width="180" />
+  <img src="screenshots/08-profile.jpeg" width="180" />
+  <img src="screenshots/09-history.jpeg" width="180" />
 </p>
 
 ## Features
